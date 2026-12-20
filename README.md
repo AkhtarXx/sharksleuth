@@ -29,6 +29,8 @@ SharkSleuth orchestrates the official Wireshark CLI (`tshark`, `capinfos`, `edit
 - **Linux:** `sudo apt install tshark` (or `wireshark-cli`).
 - **macOS:** install the Wireshark app or `brew install --cask wireshark`.
 
+**Ubuntu 25.04+/26.04 note:** Ubuntu's AppArmor profile for `tshark` allows reading captures only under `/tmp`, `/var/tmp`, or `~/tmp`. Copy captures there, or add `owner @{HOME}/** rw,` to `/etc/apparmor.d/local/tshark` and reload the profile (`sudo apparmor_parser -r /etc/apparmor.d/tshark`). Docker/CI runs handle this automatically.
+
 If `tshark` is not on `PATH`, pass `--tshark /path/to/tshark` or set `SHARKSLEUTH_TSHARK`:
 
 ```powershell

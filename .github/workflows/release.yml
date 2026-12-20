@@ -28,6 +28,11 @@ jobs:
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
           tshark --version | head -n 1
+          if [ -f /etc/apparmor.d/tshark ]; then
+            sudo mkdir -p /etc/apparmor.d/local
+            echo 'owner @{HOME}/** rw,' | sudo tee -a /etc/apparmor.d/local/tshark >/dev/null
+            sudo apparmor_parser -r /etc/apparmor.d/tshark
+          fi
 
       - name: Run test suite before release
         run: |

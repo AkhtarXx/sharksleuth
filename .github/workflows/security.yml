@@ -20,13 +20,12 @@ jobs:
           python-version: "3.11"
       - name: Repository hygiene (no secrets, personal paths, captures, keylogs)
         run: python scripts/check_repo_hygiene.py
-      - name: Install build tooling
-        run: python -m pip install --upgrade pip build pip-audit
+      - name: Install/upgrade build tooling
+        run: python -m pip install --upgrade pip setuptools wheel build pip-audit
       - name: Build, generate SBOM, and audit installed build tooling
         run: |
           python -m build
           python scripts/generate_sbom.py --out dist/sbom.cdx.json
-          python -m pip install --upgrade build
           pip-audit
       - name: Upload SBOM
         uses: actions/upload-artifact@v4

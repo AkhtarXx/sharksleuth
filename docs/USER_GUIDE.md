@@ -422,6 +422,7 @@ A project-local `./sharksleuth.toml` is not auto-loaded unless `SHARKSLEUTH_ALLO
 | `TShark was not found` | Pass `--tshark /path/to/tshark` or set `SHARKSLEUTH_TSHARK`; run `sharksleuth doctor`. |
 | `dumpcap: Permission denied` (Linux) | Add user to `wireshark` group / set `cap_net_raw,cap_net_admin` on `dumpcap`, re-login; verify `getcap /usr/bin/dumpcap`. |
 | No interfaces listed (Windows) | Install/start Npcap; check `sc query npcap`. |
+| `tshark: You don't have permission to read the file ...` (Ubuntu 25.04+/26.04) | Ubuntu's AppArmor profile for `tshark` only allows reads under `/tmp`, `/var/tmp`, `~/tmp`. Copy the capture there, or add `owner @{HOME}/** rw,` to `/etc/apparmor.d/local/tshark` and run `sudo apparmor_parser -r /etc/apparmor.d/tshark`. |
 | `"separator" is not a valid field output option` (PowerShell) | Quote `-E "separator=,"`; SharkSleuth itself uses argv arrays and is unaffected. |
 | Provider returns 401/403 | Set the env var named by `api_key_env`; verify `sharksleuth doctor` shows it as set. |
 | `Unknown profile` or `Missing API key` | Run `sharksleuth init`, edit a profile, pass `--profile <name>` (or use `--offline`). `init` sets no default profile. |
