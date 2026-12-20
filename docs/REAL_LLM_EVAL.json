@@ -1,0 +1,30 @@
+{
+  "note": "Two self-reported production-endpoint runs (Cloudflare Workers AI OpenAI-compatible API) from 2026-12-20. Not a broad benchmark; no API keys stored. First DeepSeek run (before citation-preservation fix) returned verifier unresolved because Lead refinement replaced deterministic query IDs; fixed and re-run.",
+  "runs": [
+    {
+      "model": "@cf/zai-org/glm-5.3",
+      "provider_endpoint": "Cloudflare Workers AI OpenAI-compatible /chat/completions",
+      "capture": "examples/slow_http.pcap",
+      "question": "Why is the app slow?",
+      "exit": 0,
+      "wall_s": 156.2,
+      "verifier_status": "passed",
+      "checked_findings": 3,
+      "findings_reported": 3,
+      "verified": 3
+    },
+    {
+      "model": "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+      "provider_endpoint": "Cloudflare Workers AI OpenAI-compatible /chat/completions",
+      "capture": "examples/security.pcap",
+      "question": "Did any credentials leak? What should I fix first?",
+      "exit": 0,
+      "wall_s": 178.1,
+      "verifier_status": "passed",
+      "checked_findings": 5,
+      "findings_reported": 4,
+      "verified": 4,
+      "notes": "Lead refined deterministic findings into critical cleartext credential leak, gateway ARP conflict, DNS-tunneling indicator, 6-port SYN sweep; no withheld limitations."
+    }
+  ]
+}

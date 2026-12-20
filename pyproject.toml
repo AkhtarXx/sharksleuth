@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sharksleuth"
+version = "0.2.0"
+description = "Local-first, evidence-grounded pcap triage on tshark with an auditable evidence ledger and optional second-pass LLM audit"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "AkhtarXx"}]
+keywords = ["wireshark", "tshark", "pcap", "network-analysis", "network-engineering", "dfir", "mcp", "ai-agent"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Networking :: Monitoring",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "build>=1.2"]
+
+[project.urls]
+Homepage = "https://github.com/AkhtarXx/sharksleuth"
+Repository = "https://github.com/AkhtarXx/sharksleuth"
+Issues = "https://github.com/AkhtarXx/sharksleuth/issues"
+Changelog = "https://github.com/AkhtarXx/sharksleuth/blob/main/CHANGELOG.md"
+
+[project.scripts]
+sharksleuth = "sharksleuth.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sharksleuth = ["skills/**/*.md", "skills/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-20T05:25:22Z",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "cpu_count": 14,
+  "tshark": "C:\\WiresharkPortable64\\App\\Wireshark\\tshark.exe",
+  "note": "Synthetic enterprise-like capture; not a real 5 GB trace. Times vary with disk/CPU/load.",
+  "results": [
+    {
+      "packets": 20000,
+      "size_bytes": 2481738,
+      "wall_s": 23.14,
+      "packets_per_s": 864.3,
+      "findings": 10,
+      "verified": 10,
+      "coverage": {
+        "complete": 16,
+        "partial": 1,
+        "not_applicable": 0,
+        "not_run": 3,
+        "failed": 0
+      },
+      "ledger_bytes": 839715,
+      "case_bytes": 2554366,
+      "workers": 8,
+      "chunk_size": 100000
+    },
+    {
+      "packets": 320000,
+      "size_bytes": 39722954,
+      "wall_s": 123.31,
+      "packets_per_s": 2595.0,
+      "findings": 10,
+      "verified": 10,
+      "coverage": {
+        "complete": 17,
+        "partial": 1,
+        "not_applicable": 0,
+        "not_run": 3,
+        "failed": 0
+      },
+      "ledger_bytes": 13207785,
+      "case_bytes": 17675899,
+      "workers": 8,
+      "chunk_size": 100000
+    }
+  ]
+}

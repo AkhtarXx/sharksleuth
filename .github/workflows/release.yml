@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Wireshark CLI
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y software-properties-common
+          sudo add-apt-repository -y ppa:wireshark-dev/stable
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
+          tshark --version | head -n 1
+
+      - name: Run test suite before release
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          pytest -q
+
+      - name: Build distributions
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Generate SBOM
+        run: python scripts/generate_sbom.py --out dist/sbom.cdx.json
+
+      - name: Install wheel and smoke test
+        run: |
+          python -m pip install dist/*.whl
+          python -m sharksleuth --version
+          python -m sharksleuth analyze examples/slow_http.pcap --case-dir /tmp/release-smoke --fail-on high --json > /tmp/release-smoke.json || test $? -eq 3
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/sbom.cdx.json
+
+      # Enable by setting repository variable PYPI_PUBLISH=true after configuring
+      # PyPI Trusted Publishing for this repo/environment. No silent failure.
+      - name: Publish to PyPI (Trusted Publishing)
+        if: startsWith(github.ref, 'refs/tags/v') && vars.PYPI_PUBLISH == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+      - name: Verify PyPI release exists
+        if: startsWith(github.ref, 'refs/tags/v') && vars.PYPI_PUBLISH == 'true'
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          ver = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          url = f"https://pypi.org/pypi/sharksleuth/{ver}/json"
+          for attempt in range(12):
+              try:
+                  with urllib.request.urlopen(url, timeout=15) as r:
+                      d = json.load(r)
+                  print("PyPI release verified:", d["info"]["version"])
+                  break
+              except Exception as exc:
+                  print("waiting for PyPI:", exc)
+                  time.sleep(10)
+          else:
+              raise SystemExit("PyPI release not visible after publish")
+          PY

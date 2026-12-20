@@ -1,0 +1,86 @@
+[
+  {
+    "name": "capture-intake",
+    "description": "Validate and register an unknown capture before analysis: hash it, inspect metadata and truncation or drop risks, record authorization and handling rules, and produce the case manifest and scope.",
+    "mvp": true,
+    "file": "capture-intake/SKILL.md"
+  },
+  {
+    "name": "coverage-audit",
+    "description": "Build and reconcile the full-file coverage ledger before conclusions: run the blind census, reconcile packet counts and slices, and disclose encrypted, truncated, incomplete, undecoded, and budget-limited gaps.",
+    "mvp": true,
+    "file": "coverage-audit/SKILL.md"
+  },
+  {
+    "name": "tcp-health",
+    "description": "Measure TCP health for a capture or scope: retransmissions, duplicate ACKs, out-of-order delivery, zero-window backpressure, resets, incomplete handshakes, RTT, and throughput, with frame and stream evidence plus capture-point caveats.",
+    "mvp": true,
+    "file": "tcp-health/SKILL.md"
+  },
+  {
+    "name": "dns-analysis",
+    "description": "Analyze DNS queries and responses for failures, slow resolution, retransmissions, TTL and answer behavior, and tunneling indicators, while disclosing cache, encrypted DNS (DoH/DoT/DoQ), and capture gaps.",
+    "mvp": true,
+    "file": "dns-analysis/SKILL.md"
+  },
+  {
+    "name": "tls-decryption",
+    "description": "Attempt authorized TLS decryption with a keylog or pcapng DSB, verify which flows decrypt, diagnose failures, and report decrypted-versus-residual coverage without exposing secrets.",
+    "mvp": true,
+    "file": "tls-decryption/SKILL.md"
+  },
+  {
+    "name": "slow-app-triage",
+    "description": "Decompose a slow application symptom into DNS, TCP connect, TLS handshake, server think time, transfer time, and client think time using frame-level timing, with reassembly and vantage caveats.",
+    "mvp": true,
+    "file": "slow-app-triage/SKILL.md"
+  },
+  {
+    "name": "reporting",
+    "description": "Render verified findings and the coverage ledger into a defensible report with summary, evidence-cited findings, confidence, coverage and limitations, unknowns, and next steps; no unverified claims.",
+    "mvp": true,
+    "file": "reporting/SKILL.md"
+  },
+  {
+    "name": "http-web-triage",
+    "description": "Triage plaintext or authorized-decrypted HTTP/1.x, HTTP/2, and HTTP/3 web traffic for errors, slow requests, hosts and URIs, uploads, and user agents, with reassembly and object-export guardrails.",
+    "mvp": false,
+    "file": "http-web-triage/SKILL.md"
+  },
+  {
+    "name": "large-capture-triage",
+    "description": "Triage captures too large for one pass by splitting into bounded chunks or time windows, running per-chunk census, reconciling the chunk-to-original-frame map, and reporting hotspots, budgets, and cross-chunk gaps.",
+    "mvp": false,
+    "file": "large-capture-triage/SKILL.md"
+  },
+  {
+    "name": "capture-setup",
+    "description": "Plan and run an approval-gated, bounded live capture: choose vantage, interface, and BPF filter; set duration, size, ring, buffer, and snaplen limits; and produce capture files with a manifest of filter, drops, and hashes.",
+    "mvp": false,
+    "file": "capture-setup/SKILL.md"
+  },
+  {
+    "name": "anomaly-hunt",
+    "description": "Hunt for anomalous behavior using baseline and time-window comparisons: rank top talkers, beaconing, scan fan-out, rare protocols, long flows, and failures as candidates with benign alternatives.",
+    "mvp": false,
+    "file": "anomaly-hunt/SKILL.md"
+  },
+  {
+    "name": "hypothesis-testing",
+    "description": "Turn findings and gaps into a falsifiable hypothesis ledger: record claim, prediction, discriminating query, result, counter-evidence, and verdict, and test alternatives before accepting a cause.",
+    "mvp": false,
+    "file": "hypothesis-testing/SKILL.md"
+  },
+  {
+    "name": "evidence-verification",
+    "description": "Independently verify a candidate finding against the capture: re-run cited queries, check frames, fields, directions, streams, hashes, and coverage, and return an evidence bundle or a rejection.",
+    "mvp": false,
+    "file": "evidence-verification/SKILL.md"
+  },
+  {
+    "name": "redaction-sharing",
+    "description": "Prepare a capture and report for sharing under policy: strip secrets, process info, name-resolution records, and comments, optionally truncate or remove payload, verify the result, and record hashes and residual risk.",
+    "mvp": false,
+    "file": "redaction-sharing/SKILL.md"
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "case_id": "dhcp",
+  "capture": {
+    "name": "dhcp.pcap",
+    "sha256": "6075186048af43c4330e0052fb3ccdbc46d65ea5e755f4047153d2810babe8c7",
+    "packets": 8,
+    "duration_s": 0.527
+  },
+  "verifier": {
+    "status": "not_run",
+    "checked_findings": 1,
+    "notes": "Deterministic engine only; evidence validator passed; second-pass LLM Verifier was not run."
+  },
+  "coverage_counts": {
+    "complete": 14,
+    "partial": 0,
+    "not_applicable": 4,
+    "not_run": 2,
+    "failed": 0
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "DHCP NAK observed (1 transaction(s))",
+      "severity": "high",
+      "category": "dhcp",
+      "status": "confirmed",
+      "confidence": 0.9,
+      "frames": [
+        8,
+        5,
+        6,
+        7
+      ],
+      "streams": [],
+      "query_ids": [
+        "Q-001"
+      ],
+      "explanation": "A DHCP server refused a client's requested address with a NAK. The client normally restarts discovery. Client MAC(s): b8:27:eb:11:22:33; server(s): 10.0.0.1; offered IP(s): 10.0.0.60; requested IP(s): 10.0.0.77; NAK frame(s): 8. Common causes: client moved subnets, address already in use, scope/policy mismatch.",
+      "recommendation": "Check the DHCP scope/lease state for the requested address and whether the client is on the expected VLAN/subnet.",
+      "limitations": [
+        "Capture point may miss relayed/unicast messages; check server scope logs."
+      ]
+    }
+  ]
+}

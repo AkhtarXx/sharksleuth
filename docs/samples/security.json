@@ -1,0 +1,130 @@
+{
+  "case_id": "security",
+  "capture": {
+    "name": "security.pcap",
+    "sha256": "c51ed91611b908a820d2ee515ad66c8ae710a145f67dc0e766a994a0c3a3b860",
+    "packets": 27,
+    "duration_s": 1.005
+  },
+  "verifier": {
+    "status": "not_run",
+    "checked_findings": 5,
+    "notes": "Deterministic engine only; evidence validator passed; second-pass LLM Verifier was not run."
+  },
+  "coverage_counts": {
+    "complete": 15,
+    "partial": 0,
+    "not_applicable": 3,
+    "not_run": 3,
+    "failed": 0
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "ARP duplicate IP address conflict observed (2 claim frame(s))",
+      "severity": "high",
+      "category": "arp",
+      "status": "confirmed",
+      "confidence": 0.85,
+      "frames": [
+        15,
+        16
+      ],
+      "streams": [],
+      "query_ids": [
+        "Q-001",
+        "Q-003"
+      ],
+      "explanation": "Wireshark detected multiple MAC addresses claiming the same IPv4 address via ARP. This can cause intermittent connectivity. Legitimate VRRP/HSRP/carrier-grade NAT setups can also share virtual IPs; affected IP(s): 10.0.0.1; claiming MAC(s): 00:11:22:33:44:01, 02:de:ad:be:ef:01; claim frame(s): 15, 16.",
+      "recommendation": "Trace the switch port for each MAC and check for static IP conflicts or first-hop redundancy configuration.",
+      "limitations": [
+        "Confirm whether the duplicate is an IP conflict, a rogue DHCP/ARP sender, or an expected VRRP/HSRP virtual address."
+      ]
+    },
+    {
+      "id": "F-002",
+      "title": "HTTP Authorization header observed in cleartext (1 request(s))",
+      "severity": "high",
+      "category": "security",
+      "status": "confirmed",
+      "confidence": 0.85,
+      "frames": [
+        20
+      ],
+      "streams": [],
+      "query_ids": [
+        "Q-001"
+      ],
+      "explanation": "HTTP requests carrying an Authorization header were observed over plaintext HTTP. Credentials transmitted this way can be captured by anyone on the path. The credential value is intentionally not extracted or logged.",
+      "recommendation": "Move the service to HTTPS and rotate any credentials that were transmitted in cleartext.",
+      "limitations": [
+        "The header value is intentionally omitted; this detector only reports presence and location."
+      ]
+    },
+    {
+      "id": "F-003",
+      "title": "DNS error responses observed (1 sampled; 1 rcode packets in sample)",
+      "severity": "medium",
+      "category": "dns",
+      "status": "confirmed",
+      "confidence": 0.85,
+      "frames": [
+        13
+      ],
+      "streams": [],
+      "query_ids": [
+        "Q-001"
+      ],
+      "explanation": "DNS responses with non-zero rcodes were observed. NXDOMAIN means the name does not exist (or a search suffix is wrong); SERVFAIL points to resolver/upstream/DNSSEC trouble; REFUSED points to policy/ACL. Top names: 161dbcf6672e6aec358d6e0343f7f0beb3d3d57832330066cb58d0b5777fea6.2cf2435a1c112adb76c2782ad8ec7d87e396e73bac383a615e89c22906b4490.ffc22750170c2d86178350e97d90a3e6fefeef7871b1e37b.tunnel.example",
+      "recommendation": "Confirm the resolver answer and search domains; check resolver logs for SERVFAIL/REFUSED.",
+      "limitations": [
+        "A missing response in this capture can also be a capture gap; DNS over HTTPS/TLS is not visible here."
+      ]
+    },
+    {
+      "id": "F-004",
+      "title": "Possible TCP SYN fan-out / port scan: 10.0.0.99 → 10.0.0.20 (6 destination ports)",
+      "severity": "medium",
+      "category": "security",
+      "status": "unresolved",
+      "confidence": 0.55,
+      "frames": [
+        1,
+        2,
+        4,
+        6,
+        7,
+        9
+      ],
+      "streams": [],
+      "query_ids": [
+        "Q-004"
+      ],
+      "explanation": "Short-lived TCP conversations from one source to many destination ports on the same host were observed, and SYN-only probes were confirmed in the cited frames. This can be a port scan, service discovery, or a monitoring tool; confirm whether it is expected. Destination ports: 22, 23, 53, 80, 443, 8080",
+      "recommendation": "Identify the owner of the source host and verify whether this scan was authorized/expected.",
+      "limitations": [
+        "Heuristic based on short conversations + SYN packets; legitimate scanners/inventory tools exist. Not proof of malicious intent."
+      ]
+    },
+    {
+      "id": "F-005",
+      "title": "Unusually long DNS query names observed (1 sampled)",
+      "severity": "low",
+      "category": "security",
+      "status": "unresolved",
+      "confidence": 0.45,
+      "frames": [
+        12
+      ],
+      "streams": [],
+      "query_ids": [
+        "Q-001"
+      ],
+      "explanation": "DNS queries longer than 40 characters were observed. Long names are often legitimate (CDNs, DKIM, telemetry) but are also a weak indicator worth correlating with query volume and entropy for DNS tunneling. Top base domains: tunnel.example (1)",
+      "recommendation": "Check query volume per domain/client and whether the domain is expected in your environment.",
+      "limitations": [
+        "Not proof of tunneling; needs baseline/volume analysis and resolver logs."
+      ]
+    }
+  ]
+}

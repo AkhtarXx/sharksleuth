@@ -1,0 +1,21 @@
+{
+  "exit": 0,
+  "wall_s": 199.45,
+  "packets": 1200000,
+  "size_bytes": 149039975,
+  "findings": 10,
+  "verified": 10,
+  "packets_per_s": 6016.5,
+  "coverage": {
+    "complete": 17,
+    "partial": 1,
+    "not_applicable": 1,
+    "not_run": 3,
+    "failed": 0
+  },
+  "ledger_bytes": 37630972,
+  "case_bytes": 42200974,
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "cpu_count": 14
+}

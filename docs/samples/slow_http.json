@@ -1,0 +1,100 @@
+{
+  "case_id": "slow_http",
+  "capture": {
+    "name": "slow_http.pcap",
+    "sha256": "4c9655c26f7e4a75c1e542a55416194cd0242d3f331029ac6046474b83a40503",
+    "packets": 51,
+    "duration_s": 1.197
+  },
+  "verifier": {
+    "status": "not_run",
+    "checked_findings": 3,
+    "notes": "Deterministic engine only; evidence validator passed; second-pass LLM Verifier was not run."
+  },
+  "coverage_counts": {
+    "complete": 13,
+    "partial": 0,
+    "not_applicable": 5,
+    "not_run": 2,
+    "failed": 0
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "TCP flows show both retransmissions and zero-window (ordering does not prove backpressure)",
+      "severity": "high",
+      "category": "tcp",
+      "status": "likely",
+      "confidence": 0.72,
+      "frames": [
+        21,
+        34,
+        36,
+        16
+      ],
+      "streams": [
+        0
+      ],
+      "query_ids": [
+        "Q-001",
+        "Q-002"
+      ],
+      "explanation": "The same TCP flow(s) contain Wireshark-flagged retransmissions and receiver zero-window advertisements, but the retransmissions are not opposite-direction events following a zero-window advertisement. Ordering: retransmissions precede the first zero-window advertisement. This capture alone cannot attribute the stall to a single cause: loss recovery and receiver backpressure can both be present. Decompose the timeline and confirm with host metrics and a second capture point. Window lifecycle: stream 0 zero window opened at frame 21 and reopened at frame 37 (0.936 s later). 1 frame(s) flagged 'Previous segment not captured' (frame 8): this is a capture gap and can make Wireshark label retransmissions that are capture artifacts.",
+      "recommendation": "Inspect the stream timeline (zero-window, probes, retransmissions, RTT) and capture at the receiver for application/CPU evidence.",
+      "limitations": [
+        "TCP analysis flags are capture-point dependent; ordering alone does not prove causality."
+      ]
+    },
+    {
+      "id": "F-002",
+      "title": "TCP retransmissions observed (1 frame(s))",
+      "severity": "medium",
+      "category": "tcp",
+      "status": "confirmed",
+      "confidence": 0.7,
+      "frames": [
+        16
+      ],
+      "streams": [
+        0
+      ],
+      "query_ids": [
+        "Q-001"
+      ],
+      "explanation": "Wireshark flagged retransmissions. Retransmissions can reflect real loss, spurious retransmissions, delayed ACKs, or capture-point artifacts; they are not by themselves proof of network loss. Inspect the cited frames and any co-occurring zero-window or SACK behavior. 1 frame(s) flagged 'Previous segment not captured' (frame 8): this is a capture gap and can make Wireshark label retransmissions that are capture artifacts.",
+      "recommendation": "Compare sender-side and receiver-side captures; check zero window, SACK, RTT, and capture drops before blaming the network.",
+      "limitations": [
+        "Retransmission labels depend on capture location; check the other side of the path. 'Previous segment not captured' frames indicate a capture gap; confirm before attributing loss to the network."
+      ]
+    },
+    {
+      "id": "F-003",
+      "title": "HTTP response time > 1 s (1 sampled)",
+      "severity": "medium",
+      "category": "http",
+      "status": "confirmed",
+      "confidence": 0.7,
+      "frames": [
+        46,
+        4,
+        6,
+        21,
+        34,
+        16
+      ],
+      "streams": [
+        0
+      ],
+      "query_ids": [
+        "Q-001",
+        "Q-003"
+      ],
+      "explanation": "HTTP responses with http.time > 1 s were observed (sample max 1.113 s). With TCP reassembly enabled, http.time runs to the last reassembled response segment and includes transfer time and loss/window stalls — it is not pure server think time. Timing/stall linkage: stream 0: request frame 4, first response data frame 6 (TTFB 0.021 s), final reassembled response frame 46 (total 1.113 s); between request and final response: 3 zero-window and 1 retransmission event(s). Inspect the cited frames before blaming the server.",
+      "recommendation": "Break down DNS/connect/TLS/wait/transfer time on the cited stream; check TCP zero-window/retransmissions.",
+      "limitations": [
+        "http.time is not TTFB when responses are large or reassembled; TTFB is derived from the first server-to-client data frame after the request.",
+        "Stall linkage is correlational; host metrics are needed for root cause."
+      ]
+    }
+  ]
+}
